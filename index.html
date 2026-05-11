@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#e8a87c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pom & Ember">
+<title>Pom & Ember Tracker</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Mono:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --border: #2a2a2a;
+    --accent-pom: #e8a87c;
+    --accent-ember: #c0392b;
+    --text: #e8e0d5;
+    --muted: #666;
+    --success: #2ecc71;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 16px;
+    padding-bottom: 32px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    padding-top: env(safe-area-inset-top, 16px);
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8em;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--accent-pom), var(--accent-ember));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 0.7em;
+    margin-top: 4px;
+    letter-spacing: 2px;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 8px;
+    text-align: center;
+  }
+
+  .stat-value {
+    font-size: 1.2em;
+    font-weight: 500;
+    color: var(--accent-pom);
+  }
+
+  .stat-label {
+    font-size: 0.55em;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .form-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 20px;
+  }
+
+  .form-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95em;
+    color: var(--accent-pom);
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+  }
+
+  .form-group {
+    margin-bottom: 12px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  label {
+    font-size: 0.6em;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  input, select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.9em;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--accent-pom);
+  }
+
+  select option { background: #1a1a1a; }
+
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85em;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: transform 0.1s, opacity 0.2s;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent-pom), var(--accent-ember));
+    color: white;
+  }
+
+  .entries {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .entries-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95em;
+    color: var(--accent-pom);
+    letter-spacing: 1px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .entries-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7em;
+    color: var(--muted);
+  }
+
+  .entry {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .entry:last-child { border-bottom: none; }
+
+  .entry-name {
+    font-size: 0.85em;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .entry-meta {
+    font-size: 0.7em;
+    color: var(--muted);
+    margin-top: 3px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .entry-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .entry-amount {
+    font-size: 0.9em;
+    color: var(--accent-pom);
+    font-weight: 500;
+  }
+
+  .entry-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .entry-type {
+    font-size: 0.6em;
+    padding: 3px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .type-inkoop { background: rgba(46,204,113,0.15); color: var(--success); }
+  .type-op { background: rgba(192,57,43,0.15); color: var(--accent-ember); }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1em;
+    padding: 4px 6px;
+    border-radius: 4px;
+    transition: color 0.2s, background 0.2s;
+  }
+
+  .delete-btn:active { color: var(--accent-ember); background: rgba(192,57,43,0.1); }
+
+  .empty {
+    padding: 32px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.75em;
+    letter-spacing: 1px;
+    line-height: 1.8;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--accent-pom);
+    color: #0d0d0d;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 0.8em;
+    font-weight: 500;
+    letter-spacing: 1px;
+    transition: transform 0.3s ease;
+    z-index: 100;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .kat-badge {
+    font-size: 0.6em;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(232,168,124,0.15);
+    color: var(--accent-pom);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🐱 POM & EMBER</h1>
+  <p>VOEDSEL TRACKER</p>
+</header>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-value" id="stat-totaal">€0</div>
+    <div class="stat-label">Totaal</div>
+  </div>
+  <div class="stat">
+    <div class="stat-value" id="stat-maand">€0</div>
+    <div class="stat-label">Per maand</div>
+  </div>
+  <div class="stat">
+    <div class="stat-value" id="stat-entries">0</div>
+    <div class="stat-label">Aankopen</div>
+  </div>
+</div>
+
+<div class="form-section">
+  <h2>➕ Nieuwe invoer</h2>
+
+  <div class="form-row">
+    <div>
+      <label>Type</label>
+      <select id="type" onchange="toggleType()">
+        <option value="inkoop">Inkoop</option>
+        <option value="op">Voorraad op</option>
+      </select>
+    </div>
+    <div>
+      <label>Datum</label>
+      <input type="date" id="datum">
+    </div>
+  </div>
+
+  <div id="inkoop-fields">
+    <div class="form-group">
+      <label>Product</label>
+      <input type="text" id="product" placeholder="bijv. Whiskas natvoer">
+    </div>
+    <div class="form-row">
+      <div>
+        <label>Bedrag (€)</label>
+        <input type="number" id="bedrag" placeholder="0.00" step="0.01" min="0" inputmode="decimal">
+      </div>
+      <div>
+        <label>Voor wie</label>
+        <select id="kat">
+          <option value="beide">Pom & Ember</option>
+          <option value="Pom">Pom</option>
+          <option value="Ember">Ember</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div id="op-fields" style="display:none">
+    <div class="form-group">
+      <label>Wat is op?</label>
+      <input type="text" id="product-op" placeholder="bijv. Whiskas natvoer zak">
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="voegToe()">✓ INVOEREN</button>
+</div>
+
+<div class="entries">
+  <div class="entries-header">
+    <span>📋 Geschiedenis</span>
+    <span class="entries-count" id="entries-count"></span>
+  </div>
+  <div id="entries-list">
+    <div class="empty">Nog geen invoeren<br>voeg je eerste aankoop toe! 🐾</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // Registreer service worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // Zet datum op vandaag
+  document.getElementById('datum').value = new Date().toISOString().split('T')[0];
+
+  function toggleType() {
+    const type = document.getElementById('type').value;
+    document.getElementById('inkoop-fields').style.display = type === 'inkoop' ? 'block' : 'none';
+    document.getElementById('op-fields').style.display = type === 'op' ? 'block' : 'none';
+  }
+
+  let entries = JSON.parse(localStorage.getItem('pom_ember_v2') || '[]');
+
+  function slaOp() {
+    localStorage.setItem('pom_ember_v2', JSON.stringify(entries));
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  function voegToe() {
+    const type = document.getElementById('type').value;
+    const datum = document.getElementById('datum').value;
+    if (!datum) { showToast('⚠️ Vul datum in!'); return; }
+
+    if (type === 'inkoop') {
+      const product = document.getElementById('product').value.trim();
+      const bedrag = parseFloat(document.getElementById('bedrag').value);
+      const kat = document.getElementById('kat').value;
+      if (!product || isNaN(bedrag) || bedrag <= 0) { showToast('⚠️ Vul alles in!'); return; }
+      entries.unshift({ type, datum, product, bedrag, kat, id: Date.now() });
+      document.getElementById('product').value = '';
+      document.getElementById('bedrag').value = '';
+    } else {
+      const product = document.getElementById('product-op').value.trim();
+      if (!product) { showToast('⚠️ Vul in wat er op is!'); return; }
+      entries.unshift({ type, datum, product, id: Date.now() });
+      document.getElementById('product-op').value = '';
+    }
+
+    slaOp();
+    render();
+    showToast('✓ Opgeslagen!');
+  }
+
+  function verwijder(id) {
+    if (!confirm('Verwijderen?')) return;
+    entries = entries.filter(e => e.id !== id);
+    slaOp();
+    render();
+  }
+
+  function renderStats() {
+    const inkopen = entries.filter(e => e.type === 'inkoop');
+    const totaal = inkopen.reduce((s, e) => s + e.bedrag, 0);
+    let maandGem = 0;
+    if (inkopen.length > 0) {
+      const datums = inkopen.map(e => new Date(e.datum));
+      const oudste = new Date(Math.min(...datums));
+      const nu = new Date();
+      const maanden = Math.max(1, (nu - oudste) / (1000 * 60 * 60 * 24 * 30.5));
+      maandGem = totaal / maanden;
+    }
+    document.getElementById('stat-totaal').textContent = '€' + totaal.toFixed(0);
+    document.getElementById('stat-maand').textContent = '€' + maandGem.toFixed(0);
+    document.getElementById('stat-entries').textContent = inkopen.length;
+    document.getElementById('entries-count').textContent = entries.length + ' items';
+  }
+
+  function render() {
+    renderStats();
+    const list = document.getElementById('entries-list');
+    if (entries.length === 0) {
+      list.innerHTML = '<div class="empty">Nog geen invoeren<br>voeg je eerste aankoop toe! 🐾</div>';
+      return;
+    }
+    list.innerHTML = entries.map(e => `
+      <div class="entry">
+        <div>
+          <div class="entry-name">${e.product}</div>
+          <div class="entry-meta">
+            <span>${e.datum}</span>
+            ${e.kat ? `<span class="kat-badge">${e.kat}</span>` : ''}
+            <span class="entry-type type-${e.type}">${e.type === 'inkoop' ? 'inkoop' : 'op'}</span>
+          </div>
+        </div>
+        <div class="entry-right">
+          <div class="entry-amount">${e.type === 'inkoop' ? '€' + e.bedrag.toFixed(2) : '—'}</div>
+          <button class="delete-btn" onclick="verwijder(${e.id})">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  render();
+</script>
+</body>
+</html>
