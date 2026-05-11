@@ -361,7 +361,9 @@
   <div id="op-fields" style="display:none">
     <div class="form-group">
       <label>Wat is op?</label>
-      <input type="text" id="product-op" placeholder="bijv. Whiskas natvoer zak">
+      <select id="product-op">
+        <option value="">— Kies product —</option>
+      </select>
     </div>
   </div>
 
@@ -393,6 +395,15 @@
     const type = document.getElementById('type').value;
     document.getElementById('inkoop-fields').style.display = type === 'inkoop' ? 'block' : 'none';
     document.getElementById('op-fields').style.display = type === 'op' ? 'block' : 'none';
+    if (type === 'op') updateOpDropdown();
+  }
+
+  function updateOpDropdown() {
+    const sel = document.getElementById('product-op');
+    const inkopen = entries.filter(e => e.type === 'inkoop');
+    const uniek = [...new Set(inkopen.map(e => e.product))];
+    sel.innerHTML = '<option value="">— Kies product —</option>' +
+      uniek.map(p => `<option value="${p}">${p}</option>`).join('');
   }
 
   let entries = JSON.parse(localStorage.getItem('pom_ember_v2') || '[]');
@@ -422,8 +433,8 @@
       document.getElementById('product').value = '';
       document.getElementById('bedrag').value = '';
     } else {
-      const product = document.getElementById('product-op').value.trim();
-      if (!product) { showToast('⚠️ Vul in wat er op is!'); return; }
+      const product = document.getElementById('product-op').value;
+      if (!product) { showToast('⚠️ Kies een product!'); return; }
       entries.unshift({ type, datum, product, id: Date.now() });
       document.getElementById('product-op').value = '';
     }
